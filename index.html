@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:,">
+<title>مدير النظام | من البيانات إلى القرار</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1220; --bg2:#0e1a2e; --surface:#142238; --surface2:#1a2c47;
+  --line:rgba(148,184,230,.16); --text:#f2f6fc; --muted:#9db2cc;
+  --amber:#f5b83d; --amber2:#ffcf6b; --teal:#2dd4bf; --green:#4ade80;
+  --red:#fb7185; --blue:#5aa9ff; --violet:#a78bfa;
+  --radius:20px; --shadow:0 18px 40px rgba(0,0,0,.38);
+  --tg-bg:var(--bg); --tg-text:var(--text); --tg-hint:var(--muted);
+  --tg-button:var(--amber); --tg-button-text:#1a1205; --tg-secondary:var(--surface);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(45,212,191,.16), transparent 60%),
+    radial-gradient(800px 480px at -10% 0%, rgba(245,184,61,.14), transparent 55%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 320px);
+  background-color:var(--bg); color:var(--text); min-height:100dvh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none;min-height:44px}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 34px}
+@media(min-width:900px){.wrap{max-width:640px;padding-top:28px}}
+.screen{display:none}
+.screen.active{display:block;animation:screenIn .32s ease both}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* ---------- Home ---------- */
+.hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:28px;
+  background:linear-gradient(150deg,#17304f 0%,#122540 55%,#0d1c31 100%);box-shadow:var(--shadow);padding:26px 22px 22px}
+.hero:before{content:"";position:absolute;inset:auto -60px -90px auto;width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,rgba(245,184,61,.35),transparent 65%)}
+.hero:after{content:"";position:absolute;inset:-70px auto auto -50px;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(45,212,191,.28),transparent 65%)}
+.hero>*{position:relative;z-index:1}
+.badge{display:inline-flex;align-items:center;gap:7px;background:rgba(245,184,61,.14);color:var(--amber2);
+  border:1px solid rgba(245,184,61,.35);padding:5px 12px;border-radius:999px;font-size:13px;font-weight:800}
+.hero h1{font-size:42px;line-height:1.15;margin:14px 0 4px;font-weight:900;letter-spacing:-.5px}
+.hero h1 .gold{color:var(--amber)}
+.hero .sub{font-size:19px;font-weight:800;color:var(--teal);margin:0 0 10px}
+.hero p{color:#c7d6ea;line-height:1.9;margin:0;font-size:15.5px}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.hstat{background:rgba(9,18,33,.55);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+.hstat b{display:block;font-size:22px;font-family:"Rubik","Cairo",sans-serif;line-height:1.1}
+.hstat span{font-size:12.5px;color:var(--muted);font-weight:700}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border-radius:18px;
+  font-size:18px;font-weight:900;padding:16px 18px;transition:transform .12s ease,filter .12s ease}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:linear-gradient(180deg,var(--amber2),var(--amber));color:#221603;box-shadow:0 12px 26px rgba(245,184,61,.28)}
+.btn-teal{background:linear-gradient(180deg,#3fe0cb,#1dbfa9);color:#04302a;box-shadow:0 12px 26px rgba(45,212,191,.22)}
+.btn-ghost{background:var(--surface);border:1px solid var(--line);color:var(--text)}
+.btn-danger{background:rgba(251,113,133,.14);border:1px solid rgba(251,113,133,.4);color:#fda4af}
+.home-actions{margin-top:16px;display:grid;gap:12px}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.menu-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 8px 13px;
+  display:flex;flex-direction:column;align-items:center;gap:7px;font-weight:900;font-size:15px;transition:transform .12s ease,border-color .12s}
+.menu-card:active{transform:scale(.97)}
+.menu-card .ic{font-size:26px;line-height:1}
+.menu-card small{color:var(--muted);font-weight:700;font-size:12px}
+.next-card{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.next-card .k{color:var(--teal);font-weight:900;font-size:13px}
+.next-card h3{margin:6px 0 4px;font-size:20px;font-weight:900}
+.next-card p{margin:0;color:var(--muted);line-height:1.8;font-size:14.5px}
+.next-card .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(90,169,255,.12);border:1px solid rgba(90,169,255,.3);
+  color:#bcd9ff;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:800}
+.chip.amber{background:rgba(245,184,61,.12);border-color:rgba(245,184,61,.35);color:var(--amber2)}
+.chip.teal{background:rgba(45,212,191,.1);border-color:rgba(45,212,191,.32);color:#8ff0df}
+.foot-note{text-align:center;color:var(--muted);font-size:13px;margin-top:18px;line-height:1.8}
+/* ---------- Generic headers ---------- */
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.back-btn{width:46px;height:46px;flex:0 0 46px;border-radius:14px;background:var(--surface);border:1px solid var(--line);
+  font-size:20px;display:flex;align-items:center;justify-content:center}
+.topbar h2{margin:0;font-size:26px;font-weight:900;line-height:1.25}
+.topbar p{margin:2px 0 0;color:var(--muted);font-size:14px;font-weight:700}
+/* ---------- Seasons ---------- */
+.path{position:relative;display:grid;gap:12px}
+.path:before{content:"";position:absolute;top:26px;bottom:26px;right:35px;width:3px;border-radius:3px;
+  background:repeating-linear-gradient(180deg,rgba(245,184,61,.55) 0 8px,transparent 8px 16px)}
+.season-card{position:relative;display:flex;gap:14px;align-items:center;width:100%;text-align:right;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;
+  transition:transform .12s ease,border-color .12s}
+.season-card:active{transform:scale(.985)}
+.season-card.current{border-color:rgba(245,184,61,.55);background:linear-gradient(160deg,#1c3050,#152741)}
+.season-card.locked{opacity:.55}
+.node{flex:0 0 46px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:"Rubik","Cairo",sans-serif;font-weight:800;font-size:18px;background:#0d1c31;border:2px solid var(--line);z-index:1}
+.season-card.done .node{background:rgba(74,222,128,.16);border-color:var(--green);color:var(--green)}
+.season-card.current .node{background:rgba(245,184,61,.18);border-color:var(--amber);color:var(--amber2)}
+.season-info{flex:1;min-width:0}
+.season-info h3{margin:0;font-size:17.5px;font-weight:900;line-height:1.45}
+.season-info .topic{color:var(--teal);font-weight:800;font-size:13.5px;margin-top:1px}
+.season-info .goods{color:var(--muted);font-size:13px;font-weight:700;margin-top:3px;line-height:1.6}
+.season-side{text-align:center;flex:0 0 auto}
+.season-side .score{font-family:"Rubik","Cairo",sans-serif;font-weight:800;font-size:17px;color:var(--green)}
+.season-side .lbl{font-size:11.5px;color:var(--muted);font-weight:800}
+.season-side .lock{font-size:22px}
+.season-side .go{color:var(--amber);font-size:22px;font-weight:900}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(5px)}75%{transform:translateX(-5px)}}
+.shake{animation:shake .3s ease 2}
+/* ---------- Game ---------- */
+.game-head{background:linear-gradient(155deg,#17304f,#101f36);border:1px solid var(--line);border-radius:24px;
+  padding:18px 18px 16px;box-shadow:var(--shadow)}
+.game-head .topic{color:var(--teal);font-weight:900;font-size:13.5px}
+.game-head h2{margin:4px 0 6px;font-size:24px;font-weight:900;line-height:1.4}
+.game-head .intro{color:#c7d6ea;line-height:1.85;font-size:14.5px;margin:0}
+.progress-row{display:flex;align-items:center;gap:12px;margin:18px 2px 12px}
+.progress-row .lbl{font-weight:900;font-size:15px;white-space:nowrap}
+.progress-row .lbl b{color:var(--amber);font-family:"Rubik","Cairo",sans-serif}
+.pbar{flex:1;height:12px;border-radius:999px;background:rgba(148,184,230,.15);overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--amber));
+  transition:width .6s cubic-bezier(.22,1,.36,1)}
+.dots{display:flex;gap:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(148,184,230,.25)}
+.dots i.on{background:var(--amber)}
+.market{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.mcell{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:11px 12px;min-width:0}
+.mcell .k{font-size:12px;color:var(--muted);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcell .v{font-weight:900;font-size:16.5px;margin-top:2px;line-height:1.35;overflow-wrap:anywhere}
+.mcell .v small{font-size:12px;color:var(--muted);font-weight:800}
+.mcell.cash{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:linear-gradient(160deg,rgba(245,184,61,.16),rgba(245,184,61,.05));border-color:rgba(245,184,61,.4)}
+.mcell.cash .v{font-size:21px;color:var(--amber2);font-family:"Rubik","Cairo",sans-serif}
+.mcell.cash .v.neg{color:var(--red)}
+.streak{font-weight:900;color:#ffb37a;background:rgba(255,140,66,.14);border:1px solid rgba(255,140,66,.4);
+  padding:5px 12px;border-radius:999px;font-size:14px;white-space:nowrap}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.meter{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:11px 12px}
+.meter .row{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.meter .k{font-size:13px;font-weight:900;white-space:nowrap}
+.meter .num{font-family:"Rubik","Cairo",sans-serif;font-weight:800;font-size:17px}
+.meter .track{height:8px;border-radius:999px;background:rgba(148,184,230,.15);margin-top:8px;overflow:hidden}
+.meter .fill{height:100%;border-radius:999px;transition:width .7s cubic-bezier(.22,1,.36,1)}
+.meter.money .fill{background:linear-gradient(90deg,#d99a26,var(--amber2))}
+.meter.sat .fill{background:linear-gradient(90deg,#1dbfa9,var(--teal))}
+.meter.stab .fill{background:linear-gradient(90deg,#4a8fe0,var(--blue))}
+.meter.low .num{color:var(--red)}
+.question{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.question .qk{color:var(--amber);font-weight:900;font-size:13.5px}
+.question h3{margin:6px 0 0;font-size:20.5px;font-weight:900;line-height:1.65}
+.options{display:grid;gap:11px}
+.option{display:flex;gap:13px;align-items:flex-start;width:100%;text-align:right;background:var(--surface2);
+  border:1.5px solid var(--line);border-radius:18px;padding:15px 16px;transition:transform .12s ease,border-color .12s,background .12s}
+.option:active{transform:scale(.985);border-color:var(--amber)}
+.option .letter{flex:0 0 38px;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:rgba(90,169,255,.14);border:1px solid rgba(90,169,255,.35);color:#bcd9ff;font-weight:900;font-size:17px}
+.option .body{flex:1;min-width:0}
+.option .txt{font-weight:800;font-size:16.5px;line-height:1.7}
+.option .cost{margin-top:8px;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:900;
+  padding:4px 11px;border-radius:999px}
+.cost.pay{background:rgba(251,113,133,.13);color:#fda4af;border:1px solid rgba(251,113,133,.35)}
+.cost.gain{background:rgba(74,222,128,.12);color:#86efac;border:1px solid rgba(74,222,128,.35)}
+.cost.free{background:rgba(148,184,230,.12);color:var(--muted);border:1px solid var(--line)}
+.game-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.game-nav .btn{font-size:15.5px;padding:13px}
+/* ---------- Result sheet ---------- */
+.overlay{position:fixed;inset:0;background:rgba(4,9,18,.66);backdrop-filter:blur(3px);z-index:50;
+  display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;background:linear-gradient(180deg,#1a2f4f,#12233c);
+  border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;padding:14px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  animation:sheetUp .42s cubic-bezier(.22,1,.36,1) both;box-shadow:0 -18px 50px rgba(0,0,0,.5)}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.grab{width:52px;height:5px;border-radius:99px;background:rgba(148,184,230,.35);margin:0 auto 16px}
+.result-head{text-align:center}
+.result-emoji{font-size:52px;line-height:1;animation:pop .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.result-head h3{margin:10px 0 6px;font-size:24px;font-weight:900}
+.result-head p{margin:0;color:#d3e1f2;line-height:1.9;font-size:15.5px}
+.flag-note{margin-top:12px;background:rgba(167,139,250,.13);border:1px solid rgba(167,139,250,.4);color:#d6c9ff;
+  border-radius:14px;padding:11px 14px;line-height:1.8;font-size:14.5px;font-weight:700}
+.delta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 10px}
+.delta{background:rgba(9,18,33,.5);border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center}
+.delta .k{font-size:12.5px;color:var(--muted);font-weight:900}
+.delta .v{font-family:"Rubik","Cairo",sans-serif;font-weight:800;font-size:21px;margin-top:2px}
+.delta .v.up{color:var(--green)} .delta .v.down{color:var(--red)} .delta .v.flat{color:var(--muted)}
+.ledger{background:rgba(9,18,33,.5);border:1px solid var(--line);border-radius:16px;padding:6px 16px;margin-bottom:12px}
+.ledger .row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px dashed rgba(148,184,230,.16);font-size:14.5px}
+.ledger .row:last-child{border-bottom:0}
+.ledger .k{color:var(--muted);font-weight:800}
+.ledger .v{font-weight:900;text-align:left;overflow-wrap:anywhere}
+.ledger .v.up{color:var(--green)} .ledger .v.down{color:var(--red)}
+.warn{border-radius:14px;padding:11px 14px;font-weight:800;line-height:1.75;font-size:14.5px;margin-bottom:10px}
+.warn.amber{background:rgba(245,184,61,.13);border:1px solid rgba(245,184,61,.4);color:#ffd98a}
+.warn.red{background:rgba(251,113,133,.13);border:1px solid rgba(251,113,133,.4);color:#fda4af}
+/* ---------- Report ---------- */
+.report-hero{text-align:center;background:linear-gradient(160deg,#1d3557,#12233c);border:1px solid rgba(245,184,61,.4);
+  border-radius:28px;padding:28px 20px 22px;box-shadow:var(--shadow)}
+.report-hero .trophy{font-size:60px;line-height:1;animation:pop .55s cubic-bezier(.34,1.56,.64,1) both}
+.report-hero h2{margin:12px 0 2px;font-size:24px;font-weight:900;line-height:1.5}
+.score-big{font-family:"Rubik","Cairo",sans-serif;font-size:64px;font-weight:800;line-height:1.1;color:var(--amber)}
+.score-big small{font-size:24px;color:var(--muted)}
+.verdict{color:#d3e1f2;line-height:1.9;font-size:16px;margin:6px 0 0;font-weight:700}
+.lesson{margin-top:14px;background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.35);border-radius:18px;
+  padding:16px 18px;line-height:1.95;font-size:15.5px}
+.lesson b{color:#8ff0df}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.report-actions{display:grid;gap:11px;margin-top:6px}
+.report-actions .row2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.report-actions .btn{font-size:16.5px;padding:15px 12px}
+/* ---------- Progress / Help ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.panel h3{margin:0 0 10px;font-size:18px;font-weight:900}
+.big-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.prow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed rgba(148,184,230,.15)}
+.prow:last-child{border-bottom:0}
+.prow .st{flex:0 0 34px;text-align:center;font-size:19px}
+.prow .nm{flex:1;font-weight:800;line-height:1.55;min-width:0}
+.prow .nm small{display:block;color:var(--muted);font-weight:700;font-size:12.5px}
+.prow .sc{font-family:"Rubik","Cairo",sans-serif;font-weight:800;color:var(--green)}
+.prow .sc.dim{color:var(--muted)}
+.step{display:flex;gap:14px;padding:13px 0;border-bottom:1px dashed rgba(148,184,230,.15)}
+.step:last-child{border-bottom:0}
+.step .n{flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:rgba(245,184,61,.14);
+  border:1px solid rgba(245,184,61,.4);color:var(--amber2);display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-family:"Rubik","Cairo",sans-serif}
+.step p{margin:0;line-height:1.9;font-size:15px;color:#d3e1f2}
+.step p b{color:var(--text)}
+.toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,20px);background:#1e3353;border:1px solid rgba(245,184,61,.5);color:var(--text);
+  padding:13px 20px;border-radius:999px;font-weight:900;font-size:15px;z-index:80;opacity:0;pointer-events:none;
+  transition:opacity .25s ease,transform .25s ease;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:380px){
+  .hero h1{font-size:35px}.market{grid-template-columns:1fr 1fr}.mcell.goods{grid-column:1/-1}
+  .menu-card{font-size:14px}.score-big{font-size:54px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<main class="wrap" id="app">
+
+  <!-- ===== Home ===== -->
+  <section class="screen" id="screen-home">
+    <div class="hero">
+      <span class="badge">🎓 نظم المعلومات الإدارية باللعب</span>
+      <h1>مدير <span class="gold">النظام</span></h1>
+      <p class="sub">من البيانات إلى القرار</p>
+      <p>كل موسم شركة حقيقية بمشكلة حقيقية، وكل قرار تتخذه يحرّك النقد والسعر والمخزون ورضا الزبائن واستقرار النظام. قراراتك اليوم تظهر عواقبها باچر.</p>
+      <div class="hero-stats">
+        <div class="hstat"><b id="home-score">0</b><span>🏆 نقاطك</span></div>
+        <div class="hstat"><b id="home-unlocked">1/11</b><span>🔓 مواسم مفتوحة</span></div>
+        <div class="hstat"><b id="home-done">0/11</b><span>✅ مواسم كملتها</span></div>
+      </div>
+    </div>
+    <div class="home-actions">
+      <button class="btn btn-primary" id="btn-play">▶️ العب</button>
+      <button class="btn btn-teal" id="btn-continue" style="display:none">⏯️ أكمل اللعب</button>
+      <div class="menu-grid">
+        <button class="menu-card" data-go="seasons"><span class="ic">🗂️</span>المواسم<small>١١ شركة ونظام</small></button>
+        <button class="menu-card" data-go="progress"><span class="ic">🏆</span>تقدمي<small>نقاطك ونتائجك</small></button>
+        <button class="menu-card" data-go="help"><span class="ic">❓</span>شلون ألعب؟<small>شرح سريع</small></button>
+      </div>
+    </div>
+    <div class="next-card" id="next-card"></div>
+    <p class="foot-note">لعبة تعليمية لطلاب نظم المعلومات الإدارية — كل موسم ٦ قرارات عملية، بلا حفظ وبلا نظري جاف.</p>
+  </section>
+
+  <!-- ===== Seasons ===== -->
+  <section class="screen" id="screen-seasons">
+    <div class="topbar">
+      <button class="back-btn" data-go="home" aria-label="رجوع">➜</button>
+      <div><h2>🗂️ المواسم</h2><p id="seasons-sub">اختر شركة وابدأ تدير نظامها</p></div>
+    </div>
+    <div class="path" id="season-path"></div>
+  </section>
+
+  <!-- ===== Progress ===== -->
+  <section class="screen" id="screen-progress">
+    <div class="topbar">
+      <button class="back-btn" data-go="home" aria-label="رجوع">➜</button>
+      <div><h2>🏆 تقدمي</h2><p>نتائجك محفوظة على جهازك وبحسابك بتليكرام</p></div>
+    </div>
+    <div class="big-stats">
+      <div class="hstat" style="background:var(--surface);border:1px solid var(--line)"><b id="prog-score">0</b><span>مجموع النقاط</span></div>
+      <div class="hstat" style="background:var(--surface);border:1px solid var(--line)"><b id="prog-unlocked">1/11</b><span>مواسم مفتوحة</span></div>
+      <div class="hstat" style="background:var(--surface);border:1px solid var(--line)"><b id="prog-done">0/11</b><span>مواسم مكملة</span></div>
+    </div>
+    <div class="panel"><h3>نتائج المواسم</h3><div id="prog-list"></div></div>
+    <button class="btn btn-danger" id="btn-reset">🗑️ تصفير كل التقدم</button>
+  </section>
+
+  <!-- ===== Help ===== -->
+  <section class="screen" id="screen-help">
+    <div class="topbar">
+      <button class="back-btn" data-go="home" aria-label="رجوع">➜</button>
+      <div><h2>❓ شلون تلعب؟</h2><p>دقيقة وحدة وتفهم اللعبة كلها</p></div>
+    </div>
+    <div class="panel">
+      <div class="step"><span class="n">١</span><p><b>اختر موسماً</b> — كل موسم شركة ونظام مختلف: نقاط بيع، قواعد بيانات، CRM، أمن معلومات، ERP، ذكاء اصطناعي…</p></div>
+      <div class="step"><span class="n">٢</span><p><b>٦ قرارات بالموسم</b>، وترتيب الخيارات <b>عشوائي كل مرة</b> حتى ما ينحفظ مكان الجواب الصحيح.</p></div>
+      <div class="step"><span class="n">٣</span><p><b>كلفة كل قرار بالدينار العراقي</b> مكتوبة على بطاقته. الاستثمار الصح يكلّف اليوم ويربحك باچر.</p></div>
+      <div class="step"><span class="n">٤</span><p>بعد كل قرار يتحرك السوق: <b>تنباع وحدات من المخزون، يدخل إيراد للنقد، وسعر السلعة يصعد أو ينزل</b> حسب جودة قرارك — وبعشوائية بسيطة مثل السوق الحقيقي.</p></div>
+      <div class="step"><span class="n">٥</span><p>وازن بين ثلاثة مؤشرات: <b>💰 الميزانية، 😊 رضا الزبائن، ⚙️ استقرار النظام</b>. مجموعها بنهاية الموسم نتيجتك من ٣٠٠.</p></div>
+      <div class="step"><span class="n">٦</span><p>انتبه: بعض القرارات <b>تزرع علامة</b> تظهر عواقبها بقرار لاحق. كمّل الموسم حتى ينفتح اللي بعده.</p></div>
+    </div>
+    <button class="btn btn-primary" data-go="seasons">▶️ يلا نبدي</button>
+  </section>
+
+  <!-- ===== Game ===== -->
+  <section class="screen" id="screen-game">
+    <div class="game-head">
+      <div class="topic" id="g-topic"></div>
+      <h2 id="g-title"></h2>
+      <p class="intro" id="g-intro"></p>
+    </div>
+    <div class="progress-row">
+      <span class="lbl">القرار <b id="g-step">1/6</b></span>
+      <div class="pbar"><i id="g-pbar" style="width:0%"></i></div>
+      <div class="dots" id="g-dots"></div>
+    </div>
+    <div class="market">
+      <div class="mcell goods"><div class="k">🛒 السلعة</div><div class="v" id="g-item">—</div></div>
+      <div class="mcell"><div class="k">🏷️ سعر الوحدة</div><div class="v" id="g-price">—</div></div>
+      <div class="mcell"><div class="k">📦 المخزون</div><div class="v" id="g-stock">—</div></div>
+      <div class="mcell cash">
+        <div><div class="k">💵 النقد</div><div class="v" id="g-cash">—</div></div>
+        <span class="streak" id="g-streak" style="display:none">🔥 سلسلة ×2</span>
+      </div>
+    </div>
+    <div class="meters">
+      <div class="meter money" id="m-money"><div class="row"><span class="k">💰 الميزانية</span><span class="num">100</span></div><div class="track"><div class="fill" style="width:100%"></div></div></div>
+      <div class="meter sat" id="m-sat"><div class="row"><span class="k">😊 الرضا</span><span class="num">50</span></div><div class="track"><div class="fill" style="width:50%"></div></div></div>
+      <div class="meter stab" id="m-stab"><div class="row"><span class="k">⚙️ الاستقرار</span><span class="num">50</span></div><div class="track"><div class="fill" style="width:50%"></div></div></div>
+    </div>
+    <div class="question">
+      <div class="qk">❓ قرارك شنو؟</div>
+      <h3 id="g-question"></h3>
+    </div>
+    <div class="options" id="g-options"></div>
+    <div class="game-nav">
+      <button class="btn btn-ghost" data-go="home">🏠 الرئيسية</button>
+      <button class="btn btn-ghost" id="btn-restart">🔁 إعادة الموسم</button>
+    </div>
+  </section>
+
+  <!-- ===== Report ===== -->
+  <section class="screen" id="screen-report">
+    <div class="report-hero">
+      <div class="trophy" id="r-trophy">🏆</div>
+      <h2 id="r-title">نهاية الموسم</h2>
+      <div class="score-big"><span id="r-score">0</span><small>/300</small></div>
+      <p class="verdict" id="r-verdict"></p>
+    </div>
+    <div class="report-grid" id="r-grid"></div>
+    <div class="lesson" id="r-lesson"></div>
+    <div class="report-actions">
+      <button class="btn btn-primary" id="btn-next-season">▶️ الموسم الجاي</button>
+      <div class="row2">
+        <button class="btn btn-ghost" id="btn-replay">🔁 إعادة الموسم</button>
+        <button class="btn btn-ghost" data-go="seasons">🗂️ كل المواسم</button>
+      </div>
+      <button class="btn btn-teal" id="btn-share">📣 شارك نتيجتك ويا طالب</button>
+      <button class="btn btn-ghost" data-go="home">🏠 الرئيسية</button>
+    </div>
+  </section>
+</main>
+
+<!-- ===== Result sheet ===== -->
+<div class="overlay" id="result-overlay" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="result-head">
+      <div class="result-emoji" id="res-emoji">🔥</div>
+      <h3 id="res-headline"></h3>
+      <p id="res-consequence"></p>
+    </div>
+    <div id="res-flags"></div>
+    <div class="delta-grid">
+      <div class="delta"><div class="k">💰 الميزانية</div><div class="v" id="res-dm">0</div></div>
+      <div class="delta"><div class="k">😊 الرضا</div><div class="v" id="res-ds">0</div></div>
+      <div class="delta"><div class="k">⚙️ الاستقرار</div><div class="v" id="res-dt">0</div></div>
+    </div>
+    <div class="ledger" id="res-ledger"></div>
+    <div id="res-warns"></div>
+    <button class="btn btn-primary" id="btn-result-next">القرار الجاي ➜</button>
+  </div>
+</div>
+
+<!-- ===== Reset confirm ===== -->
+<div class="overlay" id="reset-overlay" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="result-head">
+      <div class="result-emoji">🗑️</div>
+      <h3>تصفّر كل تقدمك؟</h3>
+      <p>نقاطك والمواسم المفتوحة ونتائجك كلها تنمسح وتبدي من الموسم الأول.</p>
+    </div>
+    <div style="display:grid;gap:11px;margin-top:18px">
+      <button class="btn btn-danger" id="btn-reset-yes">نعم، صفّر كل شي</button>
+      <button class="btn btn-ghost" id="btn-reset-no">لا، رجوع</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var DATA = {"seasons": [{"id": "tps", "title": "الموسم ١: محل على حافة الفوضى", "topic": "نظم معالجة المعاملات TPS", "intro": "أنت مسؤول نظام محل مواد غذائية مزدحم. الطلبات تُكتب بدفتر، والطوابير تطول، والأسعار تختلف من موظف لآخر. عندك ٦ قرارات.", "lesson": "نظام معالجة المعاملات يلتقط كل عملية يومية بسرعة ودقة، وبدونه تختنق بقية النظم ببيانات ناقصة.", "decisions": [{"q": "أول خطوة لتنظيم البيع اليومي؟", "options": [{"text": "نظام نقاط بيع يسجل كل عملية لحظتها بالباركود", "effects": [-20, 10, 15], "consequence": "الطابور صار أسرع، وكل عملية صارت مسجلة بدون أخطاء كتابة.", "flag": null}, {"text": "دفتر جديد مرتب بخط واضح", "effects": [0, -5, -5], "consequence": "وفّرت الفلوس، بس الكتابة اليدوية ظلت بطيئة والأخطاء تتكرر.", "flag": null}, {"text": "موظف إضافي عند الكاشير", "effects": [-10, 5, 0], "consequence": "خفّ الطابور مؤقتاً، بس البيانات ظلت مبعثرة بدفاتر.", "flag": null}], "flag_effects": {}}, {"q": "زبون دفع، والنظام سجّل العملية مرتين بالغلط. شنو التصميم الصح؟", "options": [{"text": "رقم فريد لكل عملية يمنع التكرار تلقائياً", "effects": [-5, 5, 15], "consequence": "النظام صار يرفض أي عملية مكررة، والتقارير صارت موثوقة.", "flag": "unique_tx"}, {"text": "نراجع الدفتر آخر اليوم ونحذف التكرار يدوياً", "effects": [0, 0, -10], "consequence": "المراجعة اليدوية تتعب وتفوّت أخطاء، والمخزون يختلف عن الواقع.", "flag": null}], "flag_effects": {}}, {"q": "وقت الذروة، النظام يبطأ والزبائن تنتظر. قرارك؟", "options": [{"text": "أختصر شاشة البيع لأهم الحقول فقط", "effects": [-5, 10, 5], "consequence": "إدخال أسرع وطابور أقصر، بدون ما تخسر بيانات مهمة.", "flag": null}, {"text": "أطلب من الموظفين يسرعون أكثر", "effects": [0, -10, -5], "consequence": "السرعة القسرية زادت الأخطاء وشكاوى الزبائن.", "flag": null}, {"text": "أضيف حقولاً أكثر لكل عملية حتى تكون البيانات كاملة", "effects": [0, -10, 5], "consequence": "بيانات أغنى، بس كل عملية صارت أبطأ والطابور أطول.", "flag": null}], "flag_effects": {}}, {"q": "انقطعت الكهرباء ساعة كاملة وقت البيع. شنو خطتك المسبقة؟", "options": [{"text": "النظام يشتغل دون اتصال ويزامن عند عودة الكهرباء", "effects": [-10, 10, 15], "consequence": "البيع ما توقف، والعمليات تزامنت بعد رجوع الكهرباء.", "flag": "offline"}, {"text": "نوقف البيع لحد ما ترجع الكهرباء", "effects": [0, -15, -5], "consequence": "زبائن راحوا لمحل ثانٍ، وخسرت مبيعات ساعة ذروة.", "flag": null}, {"text": "نسجل بدفتر وننقلها للنظام لاحقاً", "effects": [0, 0, -10], "consequence": "النقل اليدوي أضاع عمليات وكرّر غيرها.", "flag": null}], "flag_effects": {}}, {"q": "نهاية اليوم، صاحب المحل يسأل: كم بعنا اليوم؟", "options": [{"text": "تقرير فوري من النظام بمبيعات اليوم وأكثر المنتجات", "effects": [0, 5, 10], "consequence": "جواب بدقيقة وحدة، وصاحب المحل صار يثق بالنظام.", "flag": null}, {"text": "نجمع الدفاتر ونحسب يدوياً", "effects": [0, -5, -5], "consequence": "ساعة حساب ونتيجة غير مؤكدة.", "flag": null}], "flag_effects": {"unique_tx": [0, 0, 5, "ولأن كل عملية إلها رقم فريد، التقرير طلع نظيفاً بلا تكرار."]}}, {"q": "موظف جديد يخطئ بإدخال الأسعار. الحل الجذري؟", "options": [{"text": "السعر يجي من قاعدة المنتجات تلقائياً، الموظف يمسح الباركود فقط", "effects": [-5, 10, 10], "consequence": "اختفت أخطاء الأسعار، والزبون صار يدفع السعر الصح دائماً.", "flag": null}, {"text": "نعاقب الموظف على كل خطأ", "effects": [0, -5, 0], "consequence": "خوف بدون حل، والأخطاء استمرت لأن التصميم يسمح بيها.", "flag": null}], "flag_effects": {}}]}, {"id": "db", "title": "الموسم ٢: مكتبة الجامعة", "topic": "قواعد البيانات", "intro": "مكتبة جامعة تريد نظام إعارة. الكتب تضيع، وما يعرفون منو استعار شنو ومتى يرجّع. أنت مصمم قاعدة البيانات.", "lesson": "قاعدة البيانات المصممة صح تمنع التكرار والضياع، وكل قرار بالجداول والمفاتيح يظهر أثره بالتقارير لاحقاً.", "decisions": [{"q": "شنو الجداول الأساسية لنظام الإعارة؟", "options": [{"text": "كتب + طلاب + إعارات", "effects": [-10, 5, 15], "consequence": "ثلاثة جداول مرتبطة تغطي الكتاب والطالب وحركة الإعارة.", "flag": null}, {"text": "جدول واحد كبير بيه كل شي", "effects": [0, -5, -15], "consequence": "تكرار هائل: اسم الطالب ينعاد ويا كل كتاب، وأي تعديل يصير كابوساً.", "flag": "one_table"}, {"text": "كتب فقط، والطلاب بدفتر", "effects": [0, 0, -10], "consequence": "نصف النظام إلكتروني ونصفه ورقي، فالضياع استمر.", "flag": null}], "flag_effects": {}}, {"q": "شنو المفتاح الأساسي لجدول الكتب؟", "options": [{"text": "رمز فريد لكل نسخة كتاب", "effects": [0, 5, 15], "consequence": "كل نسخة معروفة بالضبط، حتى لو العنوان متكرراً.", "flag": "pk"}, {"text": "عنوان الكتاب", "effects": [0, -5, -10], "consequence": "عناوين متكررة وطبعات مختلفة اختلطت ببعضها.", "flag": null}, {"text": "اسم المؤلف", "effects": [0, -5, -10], "consequence": "مؤلف واحد عنده عشرات الكتب، فالمفتاح فشل من أول يوم.", "flag": null}], "flag_effects": {}}, {"q": "طالب غيّر رقم هاتفه. وين يتعدل الرقم؟", "options": [{"text": "بمكان واحد بجدول الطلاب، وينعكس بكل مكان", "effects": [0, 5, 10], "consequence": "تعديل واحد وخلص، بلا تناقض بين السجلات.", "flag": null}, {"text": "بكل سجل إعارة قديم يدوياً", "effects": [0, -5, -10], "consequence": "ساعات شغل وبعض السجلات ظلت بالرقم القديم.", "flag": null}], "flag_effects": {"one_table": [0, -5, -10, "ولأن جدولك واحد كبير، الرقم القديم ظل يظهر بسجلات قديمة."]}}, {"q": "كتاب تأخر إرجاعه أسبوعين. شنو يسوي النظام؟", "options": [{"text": "تنبيه تلقائي للطالب وأمين المكتبة قبل الاستحقاق وبعده", "effects": [-5, 10, 10], "consequence": "أغلب الكتب صارت ترجع بوقتها، والغرامات قلّت.", "flag": null}, {"text": "ننتظر الطالب يتذكر وحده", "effects": [0, -10, -5], "consequence": "كتب نامت عند الطلاب فصلاً كاملاً.", "flag": null}], "flag_effects": {}}, {"q": "أمين المكتبة يريد يعرف أكثر الكتب طلباً حتى يشتري نسخاً إضافية.", "options": [{"text": "استعلام يجمع الإعارات حسب الكتاب ويرتبها تنازلياً", "effects": [0, 5, 10], "consequence": "قائمة جاهزة، والشراء صار حسب الطلب الحقيقي.", "flag": null}, {"text": "يسأل الطلاب شفهياً شنو يحبون", "effects": [0, 0, -5], "consequence": "انطباعات متفرقة، واشترى كتباً ما حد يستعيرها.", "flag": null}], "flag_effects": {"pk": [0, 0, 5, "والمفتاح الفريد خلّى عدّ الإعارات لكل نسخة دقيقاً."]}}, {"q": "طالبان استعارا نفس النسخة بنفس الوقت بالنظام. وين الخلل وكيف تمنعه؟", "options": [{"text": "قيد يمنع إعارة نسخة معارة أصلاً حتى ترجع", "effects": [-5, 5, 15], "consequence": "النظام صار يرفض الإعارة المزدوجة تلقائياً.", "flag": null}, {"text": "نثق بانتباه أمين المكتبة", "effects": [0, -5, -10], "consequence": "الانتباه البشري يفشل وقت الزحمة، وتكررت المشكلة.", "flag": null}], "flag_effects": {}}]}, {"id": "mis", "title": "الموسم ٣: تقارير المدير الغارق", "topic": "نظم المعلومات الإدارية MIS", "intro": "مدير شركة توزيع يستلم كل أسبوع ملفات ضخمة ما يقرأها، وقراراته بالتخمين. مهمتك تبني تقارير تنفع فعلاً.", "lesson": "نظام المعلومات الإدارية يحوّل بيانات العمليات إلى تقارير دورية مختصرة تخدم قرارات الإدارة الوسطى.", "decisions": [{"q": "المدير يطلب «كل البيانات» كل أسبوع. ردك المهني؟", "options": [{"text": "أسأله عن قراراته الأسبوعية وأصمم تقريراً لكل قرار", "effects": [-5, 10, 10], "consequence": "صارت التقارير قصيرة ومفيدة، والمدير يقرأها فعلاً.", "flag": "ask_decisions"}, {"text": "أرسل له كل الملفات مثل ما طلب", "effects": [0, -10, 0], "consequence": "غرق بالملفات وظل يقرر بالتخمين.", "flag": null}], "flag_effects": {}}, {"q": "تقرير المبيعات الأسبوعي، شنو شكله الأفضل؟", "options": [{"text": "ملخص صفحة وحدة: الإجمالي، المقارنة بالأسبوع الماضي، وأهم ٥ منتجات", "effects": [0, 10, 10], "consequence": "المدير يفهم الصورة بدقيقتين ويقرر.", "flag": null}, {"text": "جدول ٤٠ صفحة بكل عملية بيع", "effects": [0, -10, 0], "consequence": "تفاصيل كثيرة بلا معنى، والتقرير انركن.", "flag": null}], "flag_effects": {}}, {"q": "مبيعات فرع انخفضت ٣٠٪ فجأة. شنو يضيف النظام؟", "options": [{"text": "تنبيه استثناء فوري يبرز الانحراف عن المعتاد", "effects": [-5, 10, 10], "consequence": "المدير عرف بالمشكلة بنفس اليوم وعالج سببها.", "flag": "exception"}, {"text": "يظهر الرقم ضمن التقرير الشهري كالعادة", "effects": [0, -10, -5], "consequence": "اكتشف المشكلة بعد شهر، والخسارة كبرت.", "flag": null}], "flag_effects": {}}, {"q": "الأقسام ترسل أرقاماً متناقضة عن نفس المبيعات. الحل؟", "options": [{"text": "مصدر بيانات واحد معتمد تستقي منه كل التقارير", "effects": [-10, 5, 15], "consequence": "انتهى جدل «رقمي صح ورقمك غلط» باجتماعات الإدارة.", "flag": null}, {"text": "كل قسم يظل على ملفه الخاص", "effects": [0, -5, -15], "consequence": "اجتماعات تتصارع على الأرقام بدل حل المشاكل.", "flag": null}], "flag_effects": {}}, {"q": "المدير يريد التقرير قبل اجتماع الاثنين صباحاً دائماً.", "options": [{"text": "جدولة تلقائية ترسل التقرير الأحد مساءً", "effects": [-5, 10, 5], "consequence": "التقرير يوصل بوقته دائماً، بلا اعتماد على ذاكرة أحد.", "flag": null}, {"text": "موظف يجهزه يدوياً كل أسبوع", "effects": [0, 0, -5], "consequence": "تأخر مرتين بسبب إجازة، والاجتماع صار بلا أرقام.", "flag": null}], "flag_effects": {"ask_decisions": [0, 5, 0, "ولأنك صممت التقرير حول قراراته، صار الاجتماع أقصر وأوضح."]}}, {"q": "بعد شهر، شلون تعرف إن تقاريرك نجحت؟", "options": [{"text": "أسأل المدير شنو قرر بناءً عليها وأقيس زمن إعدادها", "effects": [0, 10, 5], "consequence": "عرفت شنو ينفع وشنو زائد، وحسّنت التقارير.", "flag": null}, {"text": "عدد الصفحات المرسلة كل أسبوع", "effects": [0, -5, 0], "consequence": "صفحات أكثر لا تعني قرارات أفضل.", "flag": null}], "flag_effects": {"exception": [0, 5, 5, "وتنبيهات الاستثناء منعت خسارتين قبل ما تكبر."]}}]}, {"id": "dss", "title": "الموسم ٤: قرار المخزون الصعب", "topic": "دعم القرار وذكاء الأعمال", "intro": "شركة أجهزة كهربائية محتارة: كم تشتري قبل الصيف؟ تخزين زائد يجمّد الفلوس، ونقص يضيّع مبيعات. أنت تبني نظام دعم القرار.", "lesson": "نظام دعم القرار ما يقرر عن المدير، بل يجرّب سيناريوهات «ماذا لو» ويعرض نتائجها حتى يختار بثقة.", "decisions": [{"q": "أول خطوة قبل أي تنبؤ بالطلب؟", "options": [{"text": "أجمع مبيعات السنوات الماضية وأنظّفها من الأخطاء والتكرار", "effects": [-10, 5, 15], "consequence": "بيانات نظيفة، وأي تحليل بعدها صار موثوقاً.", "flag": "clean_data"}, {"text": "أخمّن من خبرتي بالسوق فقط", "effects": [0, -5, -10], "consequence": "تخمين بلا أرقام، والنتيجة مقامرة.", "flag": null}], "flag_effects": {}}, {"q": "النظام يقترح شراء كمية كبيرة. شنو يعرض للمدير قبل القرار؟", "options": [{"text": "سيناريوهات: طلب عالٍ ومتوسط ومنخفض وكلفة كل واحد", "effects": [0, 10, 10], "consequence": "المدير شاف المخاطر قبل ما يوقّع، واختار الوسط الآمن.", "flag": null}, {"text": "رقم واحد نهائي بلا بدائل", "effects": [0, -5, 0], "consequence": "رقم واحد يخفي المخاطر، والمدير ما عرف شنو لو تغير السوق.", "flag": null}], "flag_effects": {}}, {"q": "لوحة المؤشرات للمدير، شنو تعرض؟", "options": [{"text": "المبيعات والمخزون والمنتجات الراكدة برسوم بسيطة محدثة", "effects": [-5, 10, 10], "consequence": "صورة الشركة كاملة بشاشة وحدة.", "flag": null}, {"text": "كل الأرقام الخام بجداول طويلة", "effects": [0, -10, 0], "consequence": "أرقام بلا قصة، والمدير رجع للتخمين.", "flag": null}], "flag_effects": {}}, {"q": "منتج راكد من ٦ أشهر ويشغل مخزناً. النظام شنو يقترح؟", "options": [{"text": "تحليل: خصم مدروس أو إرجاع للمورد أو تجميع ويا منتج رائج", "effects": [0, 5, 10], "consequence": "تحررت فلوس مجمدة ورجع المخزن يتنفس.", "flag": null}, {"text": "ننتظر يمكن ينباع يوماً ما", "effects": [-10, 0, -5], "consequence": "فلوس نايمة بالمخزن وتقادم يأكل قيمتها.", "flag": null}], "flag_effects": {}}, {"q": "التنبؤ أخطأ بنسبة كبيرة هالشهر. رد فعلك؟", "options": [{"text": "أراجع أسباب الخطأ وأعدّل النموذج ببيانات أحدث", "effects": [-5, 5, 10], "consequence": "النموذج تحسّن، والثقة بيه رجعت تدريجياً.", "flag": null}, {"text": "ألغي نظام التنبؤ كله", "effects": [0, -5, -10], "consequence": "رجعت الشركة للتخمين الكامل.", "flag": null}], "flag_effects": {"clean_data": [0, 5, 5, "وبياناتك النظيفة خلّت سبب الخطأ يبين بسرعة: موجة حر مبكرة."]}}, {"q": "المدير يريد يجرب رفع السعر ١٠٪. النظام شنو يسوي؟", "options": [{"text": "يحاكي أثر الرفع على الطلب والربح قبل التنفيذ", "effects": [0, 10, 10], "consequence": "جرّب القرار على الشاشة قبل ما يجرّبه على الزبائن.", "flag": null}, {"text": "يرفع السعر فعلياً ونشوف النتيجة", "effects": [-5, -10, 0], "consequence": "تجربة حقيقية على زبائن حقيقيين، والمبيعات نزلت.", "flag": null}], "flag_effects": {}}]}, {"id": "crm", "title": "الموسم ٥: زبائن يهربون بصمت", "topic": "إدارة علاقات الزبائن CRM", "intro": "متجر إلكتروني صغير يخسر زبائنه بدون ما يعرف ليش. الشكاوى تضيع بين الرسائل، والعروض تصل لناس ما تهمهم.", "lesson": "نظام CRM يتابع كل زبون وتفاعلاته، فيحوّل الشكوى إلى فرصة والعرض العشوائي إلى رسالة بوقتها.", "decisions": [{"q": "شكاوى الزبائن توصل واتساب وفيسبوك وإيميل وتضيع. أول خطوة؟", "options": [{"text": "سجل موحد لكل زبون يجمع رسائله وشكاواه ومشترياته", "effects": [-15, 10, 15], "consequence": "كل زبون صار إله ملف واحد، وما عادت شكوى تضيع.", "flag": "crm_file"}, {"text": "موظف يتابع الرسائل من موبايله الشخصي", "effects": [0, -5, -10], "consequence": "إذا غاب الموظف، غابت ذاكرة الزبائن كلها وياه.", "flag": null}], "flag_effects": {}}, {"q": "زبون اشتكى من تأخير توصيل. النظام شنو يسوي؟", "options": [{"text": "يفتح تذكرة برقم وموعد رد، وينبّه إذا تأخر الحل", "effects": [-5, 15, 10], "consequence": "الزبون حس إن شكواه مسموعة، وبقى يشتري منك.", "flag": null}, {"text": "نرد «آسفين» وننسى الموضوع", "effects": [0, -15, 0], "consequence": "اعتذار بلا متابعة، والزبون راح للمنافس.", "flag": null}], "flag_effects": {}}, {"q": "تريد ترسل عرضاً ترويجياً. لمن ترسله؟", "options": [{"text": "لمن اشترى منتجات مشابهة قبل، برسالة تناسب ذوقه", "effects": [-5, 10, 5], "consequence": "مبيعات أعلى وإزعاج أقل، لأن العرض وصل لمن يهمه.", "flag": null}, {"text": "لكل الأرقام اللي عندك دفعة وحدة", "effects": [0, -15, -5], "consequence": "ناس حظرت رقمك، وسمعة المتجر تضررت.", "flag": null}], "flag_effects": {}}, {"q": "زبون قيّم تجربته بنجمة وحدة بدون تعليق. تصرفك؟", "options": [{"text": "النظام ينبّهك تتواصل وياه وتفهم السبب قبل ما ينشر رأيه", "effects": [0, 10, 5], "consequence": "اكتشفت خلل تغليف وصلحته، والزبون غيّر تقييمه.", "flag": null}, {"text": "نتجاهل التقييمات السلبية", "effects": [0, -10, -5], "consequence": "تقييمات سلبية تراكمت وزبائن جدد ابتعدوا.", "flag": null}], "flag_effects": {"crm_file": [0, 5, 0, "وملف الزبون الموحد بيّن إنه زبون قديم يستاهل اهتماماً مضاعفاً."]}}, {"q": "المدير يسأل: منو أهم زبائننا؟", "options": [{"text": "تقرير يرتب الزبائن حسب مشترياتهم وتكرارهم وحداثتها", "effects": [0, 10, 10], "consequence": "عرفت إن ٢٠٪ من الزبائن يجيبون أغلب المبيعات، فركزت عليهم.", "flag": null}, {"text": "اللي يصيح أكثر بالشكاوى", "effects": [0, -5, 0], "consequence": "اهتمام بالأعلى صوتاً لا بالأعلى قيمة.", "flag": null}], "flag_effects": {}}, {"q": "زبون ما اشترى من ٦ أشهر. النظام شنو يقترح؟", "options": [{"text": "رسالة استرجاع بعرض خاص وسبب مقنع للرجوع", "effects": [-5, 10, 5], "consequence": "رجع جزء من الزبائن النائمين بكلفة أقل من جلب جدد.", "flag": null}, {"text": "ننساه ونركز على زبائن جدد فقط", "effects": [-10, 0, 0], "consequence": "جلب زبون جديد أغلى بكثير من استرجاع قديم.", "flag": null}], "flag_effects": {}}]}, {"id": "scm", "title": "الموسم ٦: شحنة توقف المصنع", "topic": "إدارة سلسلة التوريد SCM", "intro": "مصنع عصائر يعتمد على مورد واحد للسكر والعلب. أي تأخير يوقف خط الإنتاج كله. أنت مسؤول نظام التوريد.", "lesson": "نظام سلسلة التوريد يربط المورد والمخزن والإنتاج والتوزيع، فيكشف التأخير قبل ما يوقف الشغل.", "decisions": [{"q": "المصنع يعتمد على مورد واحد لكل مادة. قرارك الأول؟", "options": [{"text": "أعتمد مورداً بديلاً جاهزاً لكل مادة حرجة بالنظام", "effects": [-10, 5, 15], "consequence": "صار عندك خطة ب، وأي تعثر مورد ما عاد يوقفك.", "flag": "alt_supplier"}, {"text": "المورد الحالي زين، ما نحتاج بديلاً", "effects": [0, 0, -15], "consequence": "راحة مؤقتة ومخاطرة كبيرة مختبئة.", "flag": null}], "flag_effects": {}}, {"q": "متى يطلب النظام مواد جديدة؟", "options": [{"text": "عند حد إعادة طلب محسوب من سرعة الاستهلاك ووقت التوريد", "effects": [-5, 5, 15], "consequence": "المواد توصل قبل النفاد، بدون تكديس زائد.", "flag": null}, {"text": "من تخلص المادة من المخزن", "effects": [0, -10, -15], "consequence": "كل طلب صار طارئاً، والإنتاج يتوقف بانتظار الشحنة.", "flag": null}], "flag_effects": {}}, {"q": "شحنة تأخرت يومين عن موعدها. النظام شنو يسوي؟", "options": [{"text": "ينبّهك فوراً ويعرض أثر التأخير على خطة الإنتاج", "effects": [0, 5, 10], "consequence": "عدّلت جدول الإنتاج مبكراً وتجنبت التوقف.", "flag": null}, {"text": "تكتشف التأخير من يفرغ المخزن", "effects": [0, -15, -10], "consequence": "خط الإنتاج وقف والزبائن تأخرت طلباتهم.", "flag": null}], "flag_effects": {"alt_supplier": [0, 5, 10, "والمورد البديل اللي اعتمدته غطّى النقص بسرعة."]}}, {"q": "المورد يريد يشاركك مخزونه، وأنت تشاركه توقعات طلبك.", "options": [{"text": "أوافق بحدود واضحة: بيانات طلب ومخزون فقط", "effects": [-5, 5, 10], "consequence": "المورد صار يجهّز قبل ما تطلب، والتأخير قلّ.", "flag": null}, {"text": "أرفض مشاركة أي معلومة", "effects": [0, 0, -5], "consequence": "كل طرف يخمّن، والمفاجآت استمرت.", "flag": null}, {"text": "أشارك كل بيانات الشركة بما فيها الأسعار والأرباح", "effects": [0, -5, -15], "consequence": "معلومات حساسة تسربت وضعف موقفك بالتفاوض.", "flag": null}], "flag_effects": {}}, {"q": "مخزون العلب تكدّس ويشغل مكاناً وفلوساً. الحل النظامي؟", "options": [{"text": "أربط الطلب بخطة الإنتاج الفعلية وأقلل حد المخزون", "effects": [0, 5, 10], "consequence": "تحرر مكان وفلوس بدون ما تعرض الإنتاج للخطر.", "flag": null}, {"text": "أستمر بالطلب نفس الكمية كل شهر", "effects": [-10, 0, -5], "consequence": "تكديس يكبر وفلوس نايمة على الرفوف.", "flag": null}], "flag_effects": {}}, {"q": "زبون كبير يطلب تسليماً أسرع من المعتاد.", "options": [{"text": "النظام يفحص المخزون وطاقة التوزيع ويعطي موعداً واقعياً", "effects": [0, 10, 10], "consequence": "وعدت بموعد تقدر عليه، والزبون وثق بيك أكثر.", "flag": null}, {"text": "أوافق فوراً حتى ما أخسره", "effects": [0, -10, -5], "consequence": "وعدت بما لا تقدر، والتأخير ضرب سمعتك.", "flag": null}], "flag_effects": {}}]}, {"id": "hr_acc", "title": "الموسم ٧: رواتب وفواتير بلا أخطاء", "topic": "نظم الموارد البشرية والمحاسبة", "intro": "شركة خدمات رواتبها تتأخر وأخطاؤها كثيرة، وفواتيرها تضيع بين الأقسام. أنت تبني نظام الموارد البشرية والمحاسبة.", "lesson": "نظم الموارد البشرية والمحاسبة تؤتمت الرواتب والحضور والفواتير، فتقل الأخطاء ويصير كل دينار معروفاً وين راح.", "decisions": [{"q": "حساب الرواتب يدوياً ياخذ ٣ أيام وأخطاء كل شهر. الحل؟", "options": [{"text": "نظام رواتب يحسب من الحضور والبدلات والاستقطاعات تلقائياً", "effects": [-15, 10, 15], "consequence": "الرواتب صارت بيوم واحد وبدون أخطاء تقريباً.", "flag": "payroll_auto"}, {"text": "موظف محاسبة إضافي يراجع الحسابات", "effects": [-10, 0, 0], "consequence": "أخطاء أقل بس الشغل اليدوي ظل بطيئاً ومكلفاً.", "flag": null}], "flag_effects": {}}, {"q": "الحضور يُسجل بدفتر توقيع. قرارك؟", "options": [{"text": "بصمة أو بطاقة تربط الحضور بالنظام مباشرة", "effects": [-10, 5, 10], "consequence": "انتهى التوقيع عن الغير، وساعات العمل صارت دقيقة.", "flag": null}, {"text": "نثق بتوقيع الموظفين", "effects": [0, -5, -10], "consequence": "حضور وهمي ورواتب تُدفع عن غياب.", "flag": null}], "flag_effects": {}}, {"q": "منو يكدر يشوف رواتب الموظفين بالنظام؟", "options": [{"text": "المحاسب والمدير فقط، وكل دخول مسجل", "effects": [0, 5, 15], "consequence": "خصوصية محفوظة وثقة الموظفين بالنظام زادت.", "flag": null}, {"text": "رؤساء الأقسام كلهم", "effects": [0, -10, -15], "consequence": "رواتب تسربت وصارت مشاكل ومقارنات بين الموظفين.", "flag": null}], "flag_effects": {}}, {"q": "فاتورة مورد وصلت، شلون تمشي بالنظام؟", "options": [{"text": "تُسجل وتُطابق ويا طلب الشراء والاستلام قبل الدفع", "effects": [-5, 5, 15], "consequence": "انكشفت فاتورة مكررة قبل دفعها، ووفرت مبلغاً محترماً.", "flag": null}, {"text": "تُدفع مباشرة حتى ما نتأخر على المورد", "effects": [-10, 0, -10], "consequence": "دفعت فاتورة مرتين، والمطاردة لاسترجاعها طالت.", "flag": null}], "flag_effects": {}}, {"q": "نهاية الشهر، المدير يريد يعرف وين راحت المصاريف.", "options": [{"text": "تقرير مصاريف حسب القسم والبند مقارنة بالميزانية", "effects": [0, 10, 10], "consequence": "بان قسم يتجاوز ميزانيته كل شهر، وانضبط الصرف.", "flag": null}, {"text": "قائمة بكل الفواتير بدون تصنيف", "effects": [0, -5, 0], "consequence": "أوراق كثيرة بلا صورة واضحة.", "flag": null}], "flag_effects": {"payroll_auto": [0, 5, 5, "وبيانات الرواتب التلقائية خلّت تقرير المصاريف يطلع بنفس اليوم."]}}, {"q": "موظف يطلب كشف راتبه وتفاصيل استقطاعاته.", "options": [{"text": "بوابة موظف يشوف بيها كشفه وإجازاته بنفسه", "effects": [-5, 10, 5], "consequence": "قلّت مراجعات المحاسبة، والموظف صار يعرف حقوقه بوضوح.", "flag": null}, {"text": "يراجع المحاسب كل مرة ويطلب نسخة ورقية", "effects": [0, -5, 0], "consequence": "طابور عند المحاسب كل نهاية شهر.", "flag": null}], "flag_effects": {}}]}, {"id": "ecom", "title": "الموسم ٨: متجر يبيع وينام مرتاح", "topic": "التجارة الإلكترونية", "intro": "صاحب محل ملابس يريد يبيع أونلاين. أنت تبني متجره الإلكتروني ونظامه من الطلب إلى التوصيل.", "lesson": "نظام التجارة الإلكترونية يربط العرض والدفع والمخزون والتوصيل، وثقة الزبون تنبني على كل خطوة.", "decisions": [{"q": "أول قرار ببناء المتجر؟", "options": [{"text": "متجر مرتبط بمخزون المحل الحقيقي لحظة بلحظة", "effects": [-15, 10, 15], "consequence": "ما عاد تبيع قطعة خلصت من المحل، والزبون يثق بالتوفر.", "flag": "live_stock"}, {"text": "صور على إنستغرام والطلب بالرسائل", "effects": [0, -5, -10], "consequence": "طلبات تضيع بالرسائل وقطع تنباع مرتين.", "flag": null}], "flag_effects": {}}, {"q": "الدفع بالمتجر شلون ترتبه؟", "options": [{"text": "دفع إلكتروني آمن وخيار دفع عند الاستلام", "effects": [-5, 15, 10], "consequence": "كل زبون لقى طريقته، والمبيعات صعدت.", "flag": null}, {"text": "تحويل مقدماً فقط قبل الشحن", "effects": [0, -15, 0], "consequence": "زبائن خافوا يدفعون قبل ما يستلمون، فتركوا السلة.", "flag": null}], "flag_effects": {}}, {"q": "زبائن يتركون السلة قبل إتمام الشراء. النظام شنو يسوي؟", "options": [{"text": "تذكير مهذب بعد ساعات ويا سبب محتمل وحل", "effects": [0, 10, 5], "consequence": "رجع جزء منهم وكملوا الشراء.", "flag": null}, {"text": "ننتظرهم يرجعون وحدهم", "effects": [0, -5, 0], "consequence": "سلات مهجورة ومبيعات ضائعة بصمت.", "flag": null}], "flag_effects": {}}, {"q": "طلب وصل، شنو يصير تلقائياً؟", "options": [{"text": "تأكيد للزبون، خصم من المخزون، وإشعار لشركة التوصيل", "effects": [-5, 10, 15], "consequence": "سلسلة كاملة بلا تدخل يدوي، وأخطاء أقل بكثير.", "flag": null}, {"text": "موظف يقرأ الطلب ويرتب كل خطوة يدوياً", "effects": [0, -5, -10], "consequence": "تأخير ونسيان، خصوصاً وقت العروض.", "flag": null}], "flag_effects": {"live_stock": [0, 5, 5, "والمخزون الحي منع بيع قطعة أخيرة لزبونين بنفس اللحظة."]}}, {"q": "زبون يريد يرجّع قطعة ما ناسبته.", "options": [{"text": "سياسة إرجاع واضحة وخطوات سهلة من حسابه", "effects": [0, 15, 5], "consequence": "الإرجاع السهل زاد ثقة الزبائن ومشترياتهم الجاية.", "flag": null}, {"text": "إرجاع صعب وشروط مخفية", "effects": [0, -15, -5], "consequence": "وفّرت كلفة إرجاع وخسرت زبائن وسمعة.", "flag": null}], "flag_effects": {}}, {"q": "بيانات بطاقات الزبائن، وين تنحفظ؟", "options": [{"text": "عند بوابة دفع معتمدة، ما تنحفظ عندي أبداً", "effects": [-5, 10, 15], "consequence": "أمان عالٍ ومسؤولية أقل، وثقة الزبائن كاملة.", "flag": null}, {"text": "بملف على حاسبة المحل حتى نسرّع الشراء الجاي", "effects": [0, -10, -20], "consequence": "مخاطرة تسريب كارثية تهدد المتجر كله.", "flag": null}], "flag_effects": {}}]}, {"id": "security", "title": "الموسم ٩: الليلة اللي اخترقوا بيها الشركة", "topic": "أمن المعلومات", "intro": "شركة صغيرة بياناتها على خادم واحد وكلمات سر ضعيفة. أنت مسؤول أمن المعلومات، والهجمات ما ترحم.", "lesson": "أمن المعلومات مو برنامج واحد، بل قرارات يومية بالصلاحيات والنسخ الاحتياطي والتوعية تمنع الكارثة قبل وقوعها.", "decisions": [{"q": "موظفون يستخدمون كلمة سر الشركة نفسها للكل. قرارك؟", "options": [{"text": "حساب خاص لكل موظف وتحقق بخطوتين", "effects": [-10, 5, 20], "consequence": "كل دخول صار معروفاً صاحبه، والاختراق صار أصعب بكثير.", "flag": "2fa"}, {"text": "كلمة سر وحدة قوية للكل ونغيّرها كل سنة", "effects": [0, 0, -15], "consequence": "تسريب واحد يفتح الشركة كلها، وما تعرف منو دخل.", "flag": null}], "flag_effects": {}}, {"q": "موظف استقال اليوم. شنو يصير بحسابه؟", "options": [{"text": "يُغلق حسابه فوراً وتُراجع صلاحياته", "effects": [0, 5, 15], "consequence": "انقطع وصوله بنفس اليوم، بلا ثغرات.", "flag": null}, {"text": "نغلقه من نفضى الأسبوع الجاي", "effects": [0, -5, -15], "consequence": "أسبوع كامل وحساب موظف سابق مفتوح على بياناتك.", "flag": null}], "flag_effects": {}}, {"q": "وصل إيميل يطلب تحويلاً عاجلاً باسم المدير. النظام والموظف شنو يسوون؟", "options": [{"text": "تحقق من قناة ثانية قبل أي تحويل، وتدريب الموظفين على التصيد", "effects": [-5, 5, 15], "consequence": "انكشفت محاولة احتيال قبل ما تطلع الفلوس.", "flag": null}, {"text": "نحوّل بسرعة لأن المدير مستعجل", "effects": [-20, -10, -10], "consequence": "طلع الإيميل مزوراً، والفلوس راحت.", "flag": null}], "flag_effects": {}}, {"q": "النسخ الاحتياطي شلون ترتبه؟", "options": [{"text": "نسخ تلقائي يومي خارج الشركة واختبار استرجاع دوري", "effects": [-10, 5, 20], "consequence": "بياناتك محفوظة، والأهم إنك مجرّب تسترجعها فعلاً.", "flag": "backup_tested"}, {"text": "نسخ على قرص بنفس المكتب كل فترة", "effects": [0, 0, -10], "consequence": "حريق أو سرقة بالمكتب ياخذ الأصل والنسخة سوية.", "flag": null}], "flag_effects": {}}, {"q": "فجراً، برنامج فدية شفّر ملفات الشركة وطلب مبلغاً.", "options": [{"text": "أعزل الأجهزة المصابة وأسترجع من النسخة الاحتياطية", "effects": [-10, 5, 10], "consequence": "رجعت للشغل بيوم واحد بدون ما تدفع للمجرمين.", "flag": null}, {"text": "أدفع الفدية بسرعة حتى يرجع الشغل", "effects": [-25, -5, -15], "consequence": "دفعت وما ضمنت الرجوع، وصارت شركتك هدفاً مفضلاً.", "flag": null}], "flag_effects": {"backup_tested": [0, 10, 10, "ونسختك المجرّبة خلّت الاسترجاع ينجح من أول مرة."]}}, {"q": "بعد الحادثة، شنو أهم خطوة؟", "options": [{"text": "أوثّق الثغرة وأصلحها وأدرّب الفريق على الدرس", "effects": [-5, 10, 15], "consequence": "الحادثة صارت درساً يقوّي الشركة بدل ما تتكرر.", "flag": null}, {"text": "ننسى الموضوع ونرجع للشغل", "effects": [0, -5, -15], "consequence": "الثغرة بقت، والهجوم الجاي مسألة وقت.", "flag": null}], "flag_effects": {"2fa": [0, 0, 5, "والتحقق بخطوتين منع المهاجم من الدخول بحسابات مسربة."]}}]}, {"id": "erp", "title": "الموسم ١٠: الشركة تتكلم لغة وحدة", "topic": "أنظمة تخطيط موارد المؤسسة ERP", "intro": "شركة كبرت وأقسامها كل واحد بنظام منفصل: المبيعات ما تعرف المخزون، والمحاسبة تتأخر شهراً. وقت نظام ERP يربط الكل.", "lesson": "نظام ERP يربط أقسام الشركة بقاعدة بيانات واحدة، فتتحرك المعلومة من الطلب إلى الفاتورة بدون إعادة إدخال.", "decisions": [{"q": "قبل شراء نظام ERP، شنو أهم خطوة؟", "options": [{"text": "أرسم عمليات الشركة الحالية وأحدد وين الاختناقات", "effects": [-10, 5, 15], "consequence": "عرفت شنو تحتاج فعلاً، وما اشتريت ميزات ما تستخدمها.", "flag": "process_map"}, {"text": "أشتري أشهر نظام بالسوق مباشرة", "effects": [-25, 0, -10], "consequence": "نظام قوي بس ما يناسب عملياتك، والتعديل صار مكلفاً.", "flag": null}], "flag_effects": {}}, {"q": "تطبيق النظام على الشركة شلون يتم؟", "options": [{"text": "مرحلياً: قسم قسم ويا تدريب ومتابعة", "effects": [-10, 10, 15], "consequence": "كل قسم استقر قبل اللي بعده، والمقاومة قلّت.", "flag": null}, {"text": "كل الأقسام بيوم واحد", "effects": [0, -15, -20], "consequence": "فوضى شاملة وشغل توقف أياماً.", "flag": null}], "flag_effects": {}}, {"q": "قسم المبيعات يريد تعديلاً خاصاً بالنظام يخالف بقية الأقسام.", "options": [{"text": "أقيّم أثره على الكل وأوافق بس إذا ما يكسر التكامل", "effects": [0, 5, 10], "consequence": "حافظت على وحدة النظام ورضا القسم بنفس الوقت.", "flag": null}, {"text": "أوافق فوراً حتى ما يزعل القسم", "effects": [0, -5, -15], "consequence": "تعديلات متناقضة رجّعت الشركة لجزر منفصلة.", "flag": null}], "flag_effects": {}}, {"q": "طلب زبون دخل بالنظام. شنو يصير تلقائياً؟", "options": [{"text": "ينحجز من المخزون، وتتجهز الفاتورة، ويتحدث حساب الزبون", "effects": [0, 15, 15], "consequence": "عملية وحدة حرّكت ثلاثة أقسام بلا إعادة إدخال.", "flag": null}, {"text": "كل قسم يعيد إدخال الطلب بنظامه", "effects": [0, -10, -10], "consequence": "إدخال متكرر وأخطاء وأرقام متناقضة.", "flag": null}], "flag_effects": {"process_map": [0, 5, 5, "وخريطة العمليات اللي رسمتها خلّت الربط بين الأقسام سلساً."]}}, {"q": "موظفون يقاومون النظام الجديد ويشتغلون بالدفاتر سراً.", "options": [{"text": "أشركهم بالتصميم وأدرّبهم وأبيّن فائدته لشغلهم", "effects": [-5, 15, 10], "consequence": "المقاومة تحولت لقبول لأنهم حسّوا النظام إلهم مو عليهم.", "flag": null}, {"text": "أفرضه بعقوبات على من يستخدم الدفتر", "effects": [0, -15, -5], "consequence": "استخدام ظاهري وبيانات ناقصة، والنظام فشل بصمت.", "flag": null}], "flag_effects": {}}, {"q": "بعد سنة، شلون تقيس نجاح ERP؟", "options": [{"text": "زمن إغلاق الحسابات، دقة المخزون، وسرعة تنفيذ الطلب", "effects": [0, 10, 10], "consequence": "أرقام واضحة أثبتت القيمة ووجّهت التحسين الجاي.", "flag": null}, {"text": "عدد الشاشات والميزات بالنظام", "effects": [0, -5, 0], "consequence": "ميزات كثيرة لا تعني شركة أسرع.", "flag": null}], "flag_effects": {}}]}, {"id": "ai", "title": "الموسم ١١: الذكاء الاصطناعي يدخل الشركة", "topic": "الذكاء الاصطناعي في الإدارة", "intro": "شركة خدمات تريد توظّف الذكاء الاصطناعي بخدمة الزبائن والتنبؤ والتقارير. أنت تقرر وين يفيد ووين يضر.", "lesson": "الذكاء الاصطناعي أداة قوية بحدود واضحة: يفيد بالمهام المتكررة والتنبؤ، ويحتاج إشرافاً بشرياً بالقرارات الحساسة.", "decisions": [{"q": "أول استخدام للذكاء الاصطناعي بالشركة؟", "options": [{"text": "رد آلي على الأسئلة المتكررة ويا تحويل للموظف عند التعقيد", "effects": [-10, 15, 10], "consequence": "رد فوري بأي وقت، والموظفون تفرغوا للمشاكل الحقيقية.", "flag": "ai_support"}, {"text": "يستبدل فريق خدمة الزبائن كله", "effects": [-5, -20, -10], "consequence": "أسئلة معقدة ضاعت، والزبائن غضبوا من ردود آلية باردة.", "flag": null}], "flag_effects": {}}, {"q": "النموذج الذكي يحتاج بيانات تدريب. شنو تستخدم؟", "options": [{"text": "بيانات شركة منظفة وبدون معلومات زبائن حساسة", "effects": [-10, 5, 15], "consequence": "نتائج أدق وخصوصية محفوظة.", "flag": null}, {"text": "كل ملفات الشركة كما هي بسرعة", "effects": [0, -10, -20], "consequence": "بيانات حساسة تسربت بنتائج النموذج، ومشكلة قانونية لاحت.", "flag": null}], "flag_effects": {}}, {"q": "الذكاء الاصطناعي يتنبأ بانخفاض المبيعات الشهر الجاي.", "options": [{"text": "أتحقق من أسباب التنبؤ وأقارنه ببيانات السوق قبل القرار", "effects": [0, 10, 10], "consequence": "اكتشفت موسمية طبيعية، وما خفّضت مخزوناً بلا داعٍ.", "flag": null}, {"text": "أخفّض المشتريات فوراً حسب التنبؤ", "effects": [-10, -5, 0], "consequence": "التنبؤ كان ناقصاً، ونقصت بضاعة وقت الطلب.", "flag": null}], "flag_effects": {}}, {"q": "زبون اكتشف إن الرد الآلي أعطاه معلومة غلط عن سعر.", "options": [{"text": "أعتذر وأصحح وأراجع مصدر معلومة النموذج وأقيّده بالبيانات المعتمدة", "effects": [-5, 10, 10], "consequence": "ثقة الزبون رجعت، والنموذج صار يجاوب من مصادر موثوقة فقط.", "flag": null}, {"text": "ألوم الزبون إنه ما فهم الرد", "effects": [0, -20, -5], "consequence": "زبون خسرته وسمعة تضررت على العلن.", "flag": null}], "flag_effects": {"ai_support": [0, 5, 0, "والتحويل للموظف عند التعقيد حدّ من ضرر الخطأ."]}}, {"q": "تقارير الإدارة الأسبوعية، دور الذكاء الاصطناعي بيها؟", "options": [{"text": "يلخّص الأرقام ويبرز الانحرافات، والمدير يراجع ويقرر", "effects": [-5, 10, 10], "consequence": "تقارير أسرع وقرار بشري مسؤول عن النتيجة.", "flag": null}, {"text": "يكتب التقرير ويتخذ القرارات وحده", "effects": [0, -10, -15], "consequence": "قرارات بلا مسؤول، وأخطاء بلا من يتحملها.", "flag": null}], "flag_effects": {}}, {"q": "بعد سنة من الذكاء الاصطناعي، شنو مقياس نجاحه الحقيقي؟", "options": [{"text": "وقت موفّر ورضا زبائن وأخطاء أقل، مقارنة بكلفته", "effects": [0, 15, 10], "consequence": "قيمة مثبتة بالأرقام، وتوسع مدروس بالاستخدام.", "flag": null}, {"text": "عدد الأدوات الذكية المشتراة", "effects": [-10, -5, 0], "consequence": "أدوات كثيرة بلا أثر، واشتراكات تأكل الميزانية.", "flag": null}], "flag_effects": {}}]}], "market": {"tps": {"item": "سلة مواد غذائية", "unit": "سلة", "price": 25000, "stock": 90}, "db": {"item": "نسخة كتاب جامعي", "unit": "نسخة", "price": 35000, "stock": 70}, "mis": {"item": "طلبية توزيع", "unit": "طلبية", "price": 450000, "stock": 45}, "dss": {"item": "جهاز تبريد", "unit": "جهاز", "price": 850000, "stock": 35}, "crm": {"item": "طلب متجر إلكتروني", "unit": "طلب", "price": 60000, "stock": 80}, "scm": {"item": "كارتون عصير", "unit": "كارتون", "price": 18000, "stock": 120}, "hr_acc": {"item": "فاتورة خدمة شهرية", "unit": "فاتورة", "price": 250000, "stock": 50}, "ecom": {"item": "قطعة ملابس", "unit": "قطعة", "price": 45000, "stock": 80}, "security": {"item": "اشتراك حماية شهري", "unit": "اشتراك", "price": 75000, "stock": 60}, "erp": {"item": "رخصة مستخدم ERP", "unit": "رخصة", "price": 1200000, "stock": 30}, "ai": {"item": "اشتراك مساعد ذكي شهري", "unit": "اشتراك", "price": 150000, "stock": 55}}};
+var SEASONS = DATA.seasons, MARKET = DATA.market;
+var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+
+/* ---------- Telegram init ---------- */
+function haptic(kind){
+  try{
+    if(!tg || !tg.HapticFeedback) return;
+    if(kind==="select") tg.HapticFeedback.selectionChanged();
+    else if(kind==="success") tg.HapticFeedback.notificationOccurred("success");
+    else if(kind==="error") tg.HapticFeedback.notificationOccurred("error");
+    else if(kind==="warning") tg.HapticFeedback.notificationOccurred("warning");
+    else tg.HapticFeedback.impactOccurred("light");
+  }catch(e){}
+}
+if(tg){
+  try{
+    tg.ready(); tg.expand();
+    if(tg.setHeaderColor) tg.setHeaderColor("#0e1a2e");
+    if(tg.setBackgroundColor) tg.setBackgroundColor("#0b1220");
+    var tp = tg.themeParams || {};
+    var root = document.documentElement.style;
+    if(tp.bg_color) root.setProperty("--tg-bg", tp.bg_color);
+    if(tp.text_color) root.setProperty("--tg-text", tp.text_color);
+    if(tp.hint_color) root.setProperty("--tg-hint", tp.hint_color);
+    if(tp.button_color) root.setProperty("--tg-button", tp.button_color);
+    if(tp.button_text_color) root.setProperty("--tg-button-text", tp.button_text_color);
+    if(tp.secondary_bg_color) root.setProperty("--tg-secondary", tp.secondary_bg_color);
+    if(tg.BackButton && tg.BackButton.onClick) tg.BackButton.onClick(onBack);
+  }catch(e){}
+}
+
+/* ---------- State ---------- */
+var SAVE_KEY = "mis_manager_v1";
+function freshState(){
+  return {unlocked:1, totalScore:0, completed:{}, run:null, lastReport:null};
+}
+var state = freshState();
+try{
+  var raw = localStorage.getItem(SAVE_KEY);
+  if(raw){ var parsed = JSON.parse(raw); if(parsed && parsed.unlocked) state = parsed; }
+}catch(e){}
+
+var cloudTimer = null;
+function save(){
+  var json = "";
+  try{ json = JSON.stringify(state); localStorage.setItem(SAVE_KEY, json); }catch(e){}
+  if(tg && tg.CloudStorage && json){
+    clearTimeout(cloudTimer);
+    cloudTimer = setTimeout(function(){
+      try{ tg.CloudStorage.setItem(SAVE_KEY, json, function(){}); }catch(e){}
+    }, 350);
+  }
+}
+function loadFromCloud(){
+  if(!tg || !tg.CloudStorage) return;
+  try{
+    tg.CloudStorage.getItem(SAVE_KEY, function(err, value){
+      if(err || !value) return;
+      try{
+        var cloud = JSON.parse(value);
+        if(!cloud || !cloud.unlocked) return;
+        var cloudRank = (cloud.unlocked||1)*100000 + (cloud.totalScore||0);
+        var localRank = (state.unlocked||1)*100000 + (state.totalScore||0);
+        if(cloudRank > localRank){
+          state = cloud;
+          try{ localStorage.setItem(SAVE_KEY, value); }catch(e){}
+          renderHome(); renderSeasons(); renderProgress();
+          if(currentScreen==="home") show("home", true);
+        }
+      }catch(e){}
+    });
+  }catch(e){}
+}
+
+/* ---------- Helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function clamp(v){ return Math.max(0, Math.min(100, v)); }
+function fmtIQD(amount){
+  var n = Math.round(amount);
+  return n.toLocaleString("en-US") + " دينار";
+}
+function shortIQD(amount){
+  amount = Math.round(amount);
+  var sign = amount < 0 ? "-" : "";
+  var a = Math.abs(amount);
+  if(a >= 1000000){
+    var v = (a/1000000).toFixed(1).replace(/\.0$/,"");
+    return sign + v + " مليون د.ع";
+  }
+  if(a >= 1000) return sign + Math.round(a/1000).toLocaleString("en-US") + " ألف د.ع";
+  return sign + a.toLocaleString("en-US") + " د.ع";
+}
+function signed(n){ return n > 0 ? "+"+n : ""+n; }
+function shortTitle(s){ var p = s.title.split(":"); return p.length>1 ? p.slice(1).join(":").trim() : s.title; }
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function randInt(min,max){ return min + Math.floor(Math.random()*(max-min+1)); }
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+
+/* ---------- Navigation ---------- */
+var currentScreen = "home";
+function show(name, keepScroll){
+  currentScreen = name;
+  ["home","seasons","progress","help","game","report"].forEach(function(n){
+    $("screen-"+n).classList.toggle("active", n===name);
+  });
+  if(!keepScroll) window.scrollTo(0,0);
+  if(tg && tg.BackButton){
+    try{ if(name==="home") tg.BackButton.hide(); else tg.BackButton.show(); }catch(e){}
+  }
+}
+function onBack(){
+  if($("result-overlay").classList.contains("open")){ closeResult(); return; }
+  if($("reset-overlay").classList.contains("open")){ $("reset-overlay").classList.remove("open"); return; }
+  if(currentScreen==="game" || currentScreen==="report"){ renderSeasons(); show("seasons"); }
+  else show("home");
+  haptic("select");
+}
+document.addEventListener("click", function(e){
+  var el = e.target.closest ? e.target.closest("[data-go]") : null;
+  if(!el) return;
+  var dest = el.getAttribute("data-go");
+  haptic("select");
+  if(dest==="home") renderHome();
+  if(dest==="seasons") renderSeasons();
+  if(dest==="progress") renderProgress();
+  show(dest);
+});
+
+/* ---------- Home ---------- */
+function doneCount(){ return Object.keys(state.completed||{}).length; }
+function renderHome(){
+  $("home-score").textContent = state.totalScore;
+  $("home-unlocked").textContent = state.unlocked + "/" + SEASONS.length;
+  $("home-done").textContent = doneCount() + "/" + SEASONS.length;
+  var cont = $("btn-continue");
+  if(state.run){
+    var rs = SEASONS[state.run.season];
+    cont.style.display = "flex";
+    cont.textContent = "⏯️ أكمل: " + shortTitle(rs) + " — القرار " + (state.run.step+1) + "/6";
+  } else cont.style.display = "none";
+  var idx = Math.min(state.unlocked, SEASONS.length) - 1;
+  var s = SEASONS[idx], m = MARKET[s.id];
+  var allDone = doneCount() >= SEASONS.length;
+  $("next-card").innerHTML =
+    '<div class="k">' + (allDone ? "🏆 كملت كل المواسم!" : (state.completed[s.id] ? "🔁 العبها مرة ثانية وارفع نتيجتك" : "🎯 موسمك الجاي")) + '</div>' +
+    "<h3>" + esc(s.title) + "</h3>" +
+    "<p>" + esc(s.intro) + "</p>" +
+    '<div class="meta"><span class="chip teal">📌 ' + esc(s.topic) + '</span>' +
+    '<span class="chip amber">🛒 ' + esc(m.item) + " · " + fmtIQD(m.price) + "/" + esc(m.unit) + "</span>" +
+    '<span class="chip">🎲 ٦ قرارات</span></div>';
+}
+$("btn-play").addEventListener("click", function(){ haptic("impact"); renderSeasons(); show("seasons"); });
+$("btn-continue").addEventListener("click", function(){
+  if(!state.run) return;
+  haptic("impact"); renderGame(); show("game");
+});
+
+/* ---------- Seasons ---------- */
+function renderSeasons(){
+  $("seasons-sub").textContent = "المفتوح " + state.unlocked + " من " + SEASONS.length + " · نقاطك " + state.totalScore;
+  var html = "";
+  SEASONS.forEach(function(s, i){
+    var locked = i >= state.unlocked;
+    var done = state.completed[s.id] != null;
+    var isCurrent = !locked && !done && i === state.unlocked - 1;
+    var m = MARKET[s.id];
+    var cls = "season-card" + (locked ? " locked" : "") + (done ? " done" : "") + (isCurrent ? " current" : "");
+    var node = done ? "✓" : (locked ? "🔒" : (i+1));
+    var side = locked
+      ? '<div class="lock">🔒</div><div class="lbl">مقفل</div>'
+      : done
+        ? '<div class="score">' + state.completed[s.id] + '</div><div class="lbl">من ٣٠٠</div>'
+        : '<div class="go">◀</div><div class="lbl">العب</div>';
+    html += '<button class="' + cls + '" data-season="' + i + '">' +
+      '<span class="node">' + node + "</span>" +
+      '<span class="season-info"><h3>' + esc(s.title) + "</h3>" +
+      '<div class="topic">📌 ' + esc(s.topic) + "</div>" +
+      '<div class="goods">🛒 ' + esc(m.item) + " · " + fmtIQD(m.price) + "/" + esc(m.unit) + "</div></span>" +
+      '<span class="season-side">' + side + "</span></button>";
+  });
+  $("season-path").innerHTML = html;
+  var cards = $("season-path").querySelectorAll("[data-season]");
+  cards.forEach(function(card){
+    card.addEventListener("click", function(){
+      var i = parseInt(card.getAttribute("data-season"), 10);
+      if(i >= state.unlocked){
+        haptic("warning");
+        card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+        toast("🔒 كمّل الموسم اللي قبله حتى ينفتح هذا.");
+        return;
+      }
+      haptic("impact");
+      beginSeason(i);
+    });
+  });
+}
+
+/* ---------- Progress ---------- */
+function renderProgress(){
+  $("prog-score").textContent = state.totalScore;
+  $("prog-unlocked").textContent = state.unlocked + "/" + SEASONS.length;
+  $("prog-done").textContent = doneCount() + "/" + SEASONS.length;
+  var html = "";
+  SEASONS.forEach(function(s, i){
+    var done = state.completed[s.id] != null;
+    var locked = i >= state.unlocked;
+    var st = done ? "✅" : (locked ? "🔒" : "▶️");
+    var sc = done
+      ? '<span class="sc">' + state.completed[s.id] + "/300</span>"
+      : '<span class="sc dim">' + (locked ? "مقفل" : "ما لعبته بعد") + "</span>";
+    html += '<div class="prow"><span class="st">' + st + '</span>' +
+      '<span class="nm">' + esc(s.title) + "<small>" + esc(s.topic) + "</small></span>" + sc + "</div>";
+  });
+  $("prog-list").innerHTML = html;
+}
+$("btn-reset").addEventListener("click", function(){ haptic("warning"); $("reset-overlay").classList.add("open"); });
+$("btn-reset-no").addEventListener("click", function(){ $("reset-overlay").classList.remove("open"); });
+$("btn-reset-yes").addEventListener("click", function(){
+  state = freshState(); save();
+  $("reset-overlay").classList.remove("open");
+  haptic("success"); toast("تصفّر تقدمك. نبدي من جديد؟");
+  renderHome(); renderProgress(); show("home");
+});
+
+/* ---------- Game logic (mirrors bot.py) ---------- */
+function beginSeason(idx){
+  var s = SEASONS[idx], m = MARKET[s.id];
+  var price = Math.max(1000, Math.round(m.price * (0.9 + Math.random()*0.2) / 250) * 250);
+  var stock = Math.max(10, Math.round(m.stock * (0.9 + Math.random()*0.2)));
+  var startCash = price * 80;
+  state.run = {
+    season: idx, step: 0, money: 100, sat: 50, stab: 50, flags: [],
+    cash: startCash, startCash: startCash, price: price, stock: stock,
+    sold: 0, streak: 0, bestStreak: 0
+  };
+  save();
+  renderGame();
+  show("game");
+}
+$("btn-restart").addEventListener("click", function(){
+  if(!state.run) return;
+  haptic("warning"); beginSeason(state.run.season); toast("🔁 بدينا الموسم من جديد، بسعر ومخزون مختلفين.");
+});
+
+function setMeter(id, value){
+  var el = $(id);
+  el.querySelector(".num").textContent = value;
+  el.querySelector(".fill").style.width = value + "%";
+  el.classList.toggle("low", value <= 25);
+}
+function renderGame(){
+  var run = state.run;
+  if(!run){ renderSeasons(); show("seasons"); return; }
+  var s = SEASONS[run.season], m = MARKET[s.id];
+  var d = s.decisions[run.step];
+  $("g-topic").textContent = "📌 " + s.topic;
+  $("g-title").textContent = s.title;
+  $("g-intro").textContent = run.step === 0 ? s.intro : "";
+  $("g-intro").style.display = run.step === 0 ? "block" : "none";
+  $("g-step").textContent = (run.step+1) + "/" + s.decisions.length;
+  $("g-pbar").style.width = ((run.step) / s.decisions.length * 100) + "%";
+  var dots = "";
+  for(var i=0;i<s.decisions.length;i++) dots += '<i class="' + (i<=run.step ? "on" : "") + '"></i>';
+  $("g-dots").innerHTML = dots;
+  $("g-item").textContent = m.item;
+  $("g-price").innerHTML = fmtIQD(run.price) + ' <small>/ ' + esc(m.unit) + "</small>";
+  $("g-stock").innerHTML = run.stock + ' <small>' + esc(m.unit) + "</small>";
+  var cashEl = $("g-cash");
+  cashEl.textContent = fmtIQD(run.cash);
+  cashEl.classList.toggle("neg", run.cash < 0);
+  var streakEl = $("g-streak");
+  if(run.streak >= 2){ streakEl.style.display = "inline-block"; streakEl.textContent = "🔥 سلسلة موفقة ×" + run.streak; }
+  else streakEl.style.display = "none";
+  setMeter("m-money", run.money);
+  setMeter("m-sat", run.sat);
+  setMeter("m-stab", run.stab);
+  $("g-question").textContent = d.q;
+  /* Options shuffled randomly on every display */
+  var order = shuffle(d.options.map(function(o, i){ return i; }));
+  var letters = ["أ","ب","ج","د"];
+  var html = "";
+  order.forEach(function(optIdx, pos){
+    var o = d.options[optIdx];
+    var cashEffect = Math.round(o.effects[0] * run.price / 2);
+    var costCls, costTxt;
+    if(cashEffect < 0){ costCls = "pay"; costTxt = "💸 " + shortIQD(cashEffect); }
+    else if(cashEffect > 0){ costCls = "gain"; costTxt = "💰 +" + shortIQD(cashEffect); }
+    else { costCls = "free"; costTxt = "بدون كلفة مباشرة"; }
+    html += '<button class="option" data-opt="' + optIdx + '">' +
+      '<span class="letter">' + letters[pos] + "</span>" +
+      '<span class="body"><span class="txt">' + esc(o.text) + "</span><br>" +
+      '<span class="cost ' + costCls + '">' + costTxt + "</span></span></button>";
+  });
+  $("g-options").innerHTML = html;
+  $("g-options").querySelectorAll("[data-opt]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      choose(parseInt(btn.getAttribute("data-opt"), 10));
+    });
+  });
+}
+
+var pendingFinish = false;
+function choose(optIdx){
+  var run = state.run;
+  if(!run) return;
+  var s = SEASONS[run.season], m = MARKET[s.id];
+  var d = s.decisions[run.step];
+  var o = d.options[optIdx];
+  var dm = o.effects[0], ds = o.effects[1], dt = o.effects[2];
+  var flagNotes = [];
+  Object.keys(d.flag_effects || {}).forEach(function(flag){
+    if(run.flags.indexOf(flag) !== -1){
+      var fe = d.flag_effects[flag];
+      dm += fe[0]; ds += fe[1]; dt += fe[2];
+      flagNotes.push(fe[3]);
+    }
+  });
+  var oldPrice = run.price;
+  var decisionCash = Math.round(dm * oldPrice / 2);
+  run.cash += decisionCash;
+  run.money = clamp(run.money + dm);
+  run.sat = clamp(run.sat + ds);
+  run.stab = clamp(run.stab + dt);
+  if(o.flag && run.flags.indexOf(o.flag) === -1) run.flags.push(o.flag);
+
+  var quality = ds + dt + Math.min(0, Math.floor(dm/2));
+  var headline, emoji;
+  if(quality >= 12){ run.streak += 1; headline = "قرار موفّق!"; emoji = "🔥"; haptic("success"); }
+  else if(quality < 0){ run.streak = 0; headline = "قرار مؤلم… السوق حسّ بيه فوراً"; emoji = "⚠️"; haptic("error"); }
+  else { headline = "قرار متوازن، بس بيه ثمن"; emoji = "⚖️"; haptic("warning"); }
+  run.bestStreak = Math.max(run.bestStreak, run.streak);
+
+  var pricePct;
+  if(quality >= 15) pricePct = randInt(2, 6);
+  else if(quality >= 0) pricePct = randInt(-2, 2);
+  else pricePct = randInt(-7, -2);
+  var newPrice = Math.max(1000, Math.round(oldPrice * (100 + pricePct) / 100 / 250) * 250);
+  if(newPrice === oldPrice) newPrice = Math.max(1000, oldPrice + (pricePct >= 0 ? 250 : -250));
+
+  var demand = Math.max(2, Math.floor(m.stock/18)) + Math.floor(run.sat/25) +
+    Math.floor(run.stab/40) + Math.max(-3, Math.min(4, Math.floor(quality/8))) + randInt(0,2);
+  var units = Math.max(0, Math.min(run.stock, demand));
+  var revenue = units * oldPrice;
+  run.stock -= units;
+  run.sold += units;
+  run.cash += revenue;
+  run.price = newPrice;
+
+  var isLast = run.step + 1 >= s.decisions.length;
+  pendingFinish = isLast;
+  var report = null;
+  if(isLast){
+    var score = run.money + run.sat + run.stab;
+    var prev = state.completed[s.id] || 0;
+    if(score > prev){
+      state.totalScore += score - prev;
+      state.completed[s.id] = score;
+    }
+    if(run.season + 1 < SEASONS.length)
+      state.unlocked = Math.max(state.unlocked, run.season + 2);
+    report = {
+      season: run.season, score: score, cash: run.cash, startCash: run.startCash,
+      profit: run.cash - run.startCash, sold: run.sold, price: run.price,
+      bestStreak: run.bestStreak
+    };
+    state.lastReport = report;
+    state.run = null;
+  } else {
+    run.step += 1;
+  }
+  save();
+  showResult({
+    emoji: emoji, headline: headline, consequence: o.consequence, flagNotes: flagNotes,
+    dm: dm, ds: ds, dt: dt, decisionCash: decisionCash, units: units, unit: m.unit,
+    revenue: revenue, oldPrice: oldPrice, newPrice: newPrice, pricePct: pricePct,
+    stock: run.stock, baseStock: m.stock, cash: run.cash, streak: run.streak, isLast: isLast
+  });
+}
+
+function deltaHTML(v){
+  var cls = v > 0 ? "up" : (v < 0 ? "down" : "flat");
+  return {cls: cls, txt: signed(v)};
+}
+function showResult(r){
+  $("res-emoji").textContent = r.emoji;
+  $("res-headline").textContent = r.headline;
+  $("res-consequence").textContent = r.consequence;
+  $("res-flags").innerHTML = r.flagNotes.map(function(n){
+    return '<div class="flag-note">🔗 أثر قرار سابق: ' + esc(n) + "</div>";
+  }).join("");
+  [["res-dm",r.dm],["res-ds",r.ds],["res-dt",r.dt]].forEach(function(pair){
+    var el = $(pair[0]), d = deltaHTML(pair[1]);
+    el.textContent = d.txt; el.className = "v " + d.cls;
+  });
+  var arrow = r.newPrice > r.oldPrice ? "📈" : (r.newPrice < r.oldPrice ? "📉" : "➖");
+  var priceCls = r.newPrice > r.oldPrice ? "up" : (r.newPrice < r.oldPrice ? "down" : "");
+  var cashCls = r.decisionCash > 0 ? "up" : (r.decisionCash < 0 ? "down" : "");
+  var rows = [
+    ["💵 أثر القرار على النقد", '<span class="v ' + cashCls + '">' + (r.decisionCash>0?"+":"") + fmtIQD(r.decisionCash) + "</span>"],
+    ["🛒 المبيعات", '<span class="v up">' + r.units + " " + esc(r.unit) + " = " + fmtIQD(r.revenue) + "</span>"],
+    [arrow + " سعر الوحدة", '<span class="v ' + priceCls + '">' + fmtIQD(r.oldPrice) + " ← " + fmtIQD(r.newPrice) + " (" + signed(r.pricePct) + "٪)</span>"],
+    ["📦 المخزون المتبقي", '<span class="v">' + r.stock + " " + esc(r.unit) + "</span>"],
+    ["💵 النقد الحالي", '<span class="v' + (r.cash<0 ? " down" : "") + '">' + fmtIQD(r.cash) + "</span>"]
+  ];
+  if(r.streak >= 2) rows.push(["🔥 سلسلة قرارات موفقة", '<span class="v up">×' + r.streak + "</span>"]);
+  $("res-ledger").innerHTML = rows.map(function(row){
+    return '<div class="row"><span class="k">' + row[0] + "</span>" + row[1] + "</div>";
+  }).join("");
+  var warns = "";
+  if(r.stock === 0) warns += '<div class="warn red">🚨 المخزون خلص! مبيعاتك الجاية راح توقف.</div>';
+  else if(r.stock <= Math.max(5, Math.floor(r.baseStock/6)))
+    warns += '<div class="warn amber">⚠️ المخزون قليل: ' + r.stock + " " + esc(r.unit) + " بس.</div>";
+  if(r.cash < 0) warns += '<div class="warn red">🚨 النقد بالسالب، الشركة تستدين حتى تكمل.</div>';
+  $("res-warns").innerHTML = warns;
+  $("btn-result-next").textContent = r.isLast ? "🏁 شوف نتيجة الموسم" : "القرار الجاي ➜";
+  var ov = $("result-overlay");
+  ov.classList.remove("open"); void ov.offsetWidth; ov.classList.add("open");
+  ov.querySelector(".sheet").scrollTop = 0;
+}
+function closeResult(){
+  $("result-overlay").classList.remove("open");
+  haptic("impact");
+  if(pendingFinish){ pendingFinish = false; renderReport(); show("report"); }
+  else { renderGame(); show("game", true); window.scrollTo(0,0); }
+}
+$("btn-result-next").addEventListener("click", closeResult);
+
+/* ---------- Report ---------- */
+function renderReport(){
+  var r = state.lastReport;
+  if(!r){ renderHome(); show("home"); return; }
+  var s = SEASONS[r.season], m = MARKET[s.id];
+  var verdict, trophy;
+  if(r.score >= 190){ verdict = "🏆 مدير نظام ناجح: وازنت بين الكلفة والجودة والأمان."; trophy = "🏆"; }
+  else if(r.score >= 150){ verdict = "الشركة ماشية، بس قراراتك بيها ثغرات كلّفتك."; trophy = "🎖️"; }
+  else { verdict = "الشركة تعثرت: وفّرت بمكان غلط ودفعت الثمن بمكان ثانٍ."; trophy = "📉"; }
+  $("r-trophy").textContent = trophy;
+  $("r-title").textContent = "🏁 نهاية " + shortTitle(s);
+  $("r-verdict").textContent = verdict;
+  /* animated count-up */
+  var scoreEl = $("r-score"), start = null;
+  function tick(ts){
+    if(!start) start = ts;
+    var p = Math.min(1, (ts - start) / 900);
+    scoreEl.textContent = Math.round(r.score * (1 - Math.pow(1-p, 3)));
+    if(p < 1) requestAnimationFrame(tick);
+  }
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    scoreEl.textContent = r.score;
+  else requestAnimationFrame(tick);
+  var profitCls = r.profit > 0 ? "up" : (r.profit < 0 ? "down" : "");
+  function cell(k, v, cls){
+    return '<div class="mcell"><div class="k">' + k + '</div><div class="v ' + (cls||"") + '" style="' +
+      (cls==="up" ? "color:var(--green)" : cls==="down" ? "color:var(--red)" : "") + '">' + v + "</div></div>";
+  }
+  $("r-grid").innerHTML =
+    cell("💵 النقد النهائي", fmtIQD(r.cash), r.cash < 0 ? "down" : "") +
+    cell("📊 الربح / الخسارة", (r.profit>0?"+":"") + fmtIQD(r.profit), profitCls) +
+    cell("🛒 انباع", r.sold + " " + esc(m.unit)) +
+    cell("🏷️ السعر الأخير", fmtIQD(r.price)) +
+    cell("🔥 أطول سلسلة موفقة", "×" + r.bestStreak) +
+    cell("🏆 مجموع نقاطك", state.totalScore);
+  $("r-lesson").innerHTML = "<b>💡 الدرس:</b> " + esc(s.lesson);
+  var nextBtn = $("btn-next-season");
+  if(r.season + 1 < SEASONS.length){
+    nextBtn.style.display = "flex";
+    nextBtn.textContent = "▶️ " + SEASONS[r.season+1].title;
+  } else nextBtn.style.display = "none";
+}
+$("btn-next-season").addEventListener("click", function(){
+  if(!state.lastReport) return;
+  haptic("impact"); beginSeason(state.lastReport.season + 1);
+});
+$("btn-replay").addEventListener("click", function(){
+  if(!state.lastReport) return;
+  haptic("impact"); beginSeason(state.lastReport.season);
+});
+$("btn-share").addEventListener("click", function(){
+  var r = state.lastReport;
+  if(!r) return;
+  var s = SEASONS[r.season];
+  var text = "نتيجتي بـ" + s.title + " من لعبة مدير النظام: " + r.score + "/300، ونقدي " +
+    fmtIQD(r.cash) + ". تكدر تتفوق عليّ؟ @MISDecisionIQBot";
+  haptic("select");
+  if(tg && tg.openTelegramLink){
+    try{
+      tg.openTelegramLink("https://t.me/share/url?url=" +
+        encodeURIComponent("https://t.me/MISDecisionIQBot") +
+        "&text=" + encodeURIComponent(text));
+      return;
+    }catch(e){}
+  }
+  if(navigator.share){
+    navigator.share({title: "مدير النظام", text: text}).catch(function(){});
+  } else if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast("📋 اننسخت نتيجتك، الصقها وين ما تريد."); },
+      function(){ toast(text); });
+  } else toast(text);
+});
+
+/* ---------- Boot ---------- */
+renderHome();
+renderSeasons();
+renderProgress();
+show("home", true);
+loadFromCloud();
+</script>
+</body>
+</html>
